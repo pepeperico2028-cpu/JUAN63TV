@@ -1,0 +1,51 @@
+
+name: Crear APK JUAN63TV
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'JUAN63TV_Paquete_completo.zip'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Instalar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar SDK 35
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          yes | sdkmanager --licenses
+
+      - name: Instalar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Descomprimir proyecto
+        run: |
+          unzip -q JUAN63TV_Paquete_completo.zip -d paquete
+
+      - name: Compilar APK
+        run: gradle -p paquete/JUAN63TV_Android assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: JUAN63TV-APK
+          path: paquete/JUAN63TV_Android/app/build/outputs/apk/debug/app-debug.apk
